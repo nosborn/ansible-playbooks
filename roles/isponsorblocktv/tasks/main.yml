@@ -1,0 +1,76 @@
+# yamllint disable rule:line-length
+---
+- name: create user group
+  ansible.builtin.group:
+    name: isponsorblocktv
+    system: true
+
+- name: create user
+  ansible.builtin.user:
+    name: isponsorblocktv
+    comment: iSponsorBlockTV
+    create_home: false
+    group: isponsorblocktv
+    home: /var/lib/isponsorblocktv
+    password_lock: true
+    shell: "{{ nologin_shell }}"
+    system: true
+
+- name: create directory
+  ansible.builtin.file:
+    path: /var/lib/isponsorblocktv
+    owner: isponsorblocktv
+    group: isponsorblocktv
+    mode: !!str 0700
+    state: directory
+
+- name: fetch release info
+  delegate_to: localhost
+  ansible.builtin.uri:
+    url: https://api.github.com/repos/dmunozv04/iSponsorBlockTV/releases/latest
+    headers:
+      Accept: application/vnd.github+json
+    return_content: true
+    body_format: json
+  register: isponsorblocktv_result
+  until: isponsorblocktv_result is success
+
+- name: set version fact
+  ansible.builtin.set_fact:
+    isponsorblocktv_version: "{{ isponsorblocktv_result.json.tag_name }}"
+
+- name: install binary
+  ansible.builtin.get_url:
+    url: "{{ isponsorblocktv_result.json.assets | selectattr('name', 'eq', 'iSponsorBlockTV-x86_64-linux') | map(attribute='browser_download_url') | first }}"
+    checksum: "{{ isponsorblocktv_result.json.assets | selectattr('name', 'eq', 'iSponsorBlockTV-x86_64-linux') | map(attribute='digest') | first }}"
+    dest: /usr/local/bin/isponsorblocktv
+    owner: root
+    group: root
+    mode: !!str 0555
+  notify: restart isponsorblocktv
+
+- name: configure
+  ansible.builtin.copy:
+    content: "{{ isponsorblocktv_config | to_nice_json(indent=2) }}"
+    dest: /var/lib/isponsorblocktv/config.json
+    owner: isponsorblocktv
+    group: isponsorblocktv
+    mode: !!str 0400
+  notify: restart isponsorblocktv
+
+- name: create service unit
+  ansible.builtin.template:
+    src: isponsorblocktv.service.j2
+    dest: /etc/systemd/system/isponsorblocktv.service
+    owner: root
+    group: root
+    mode: !!str 0444
+    validate: systemd-analyze verify %s
+  notify: restart isponsorblocktv
+
+- name: enable and start service
+  ansible.builtin.systemd_service:
+    name: isponsorblocktv.service
+    daemon_reload: true
+    enabled: true
+    state: started

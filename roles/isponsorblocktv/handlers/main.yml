@@ -1,0 +1,6 @@
+---
+- name: restart isponsorblocktv
+  ansible.builtin.systemd_service:
+    name: isponsorblocktv.service
+    daemon_reload: true
+    state: restarted

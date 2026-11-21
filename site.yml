@@ -83,12 +83,12 @@
   roles:
     - name: ownca
 
-- name: Configure Gateway
-  hosts: gateway
-  gather_facts: false
-
-  roles:
-    - role: ctrld
+# - name: Configure Gateway
+#   hosts: gateway
+#   gather_facts: false
+#
+#   roles:
+#     - role: ctrld
 
 - name: Configure Tombstone
   hosts:
@@ -100,6 +100,15 @@
       kubeconfig: /etc/rancher/k3s/k3s.yaml
 
   pre_tasks:
+    - name: configure GRUB
+      ansible.builtin.lineinfile:
+        path: /etc/default/grub
+        line: GRUB_CMDLINE_LINUX_DEFAULT="quiet damon_stat.enabled=N"
+        regex: ^GRUB_CMDLINE_LINUX_DEFAULT=
+      notify:
+        - update-grub
+        - reboot
+
     - name: install open-iscsi
       ansible.builtin.apt:
         name:
@@ -153,6 +162,7 @@
       when: false
     - role: homebridge
     - role: imapfilter
+    - role: isponsorblocktv
     - role: kubernetes
     - role: lidarr
       when: false
@@ -177,10 +187,8 @@
     - name: install additional packages
       ansible.builtin.apt:
         name:
-          # - cpupower
           - curl
           - jq
-          # - linux-cpupower
           - lm-sensors
           - lsof
           # - man-db
@@ -196,26 +204,7 @@
         purge: true
         state: absent
 
-    # - name: disable unused hardware
-    #   ansible.builtin.copy:
-    #     content: |
-    #       blacklist btusb
-    #       blacklist snd_hda_intel
-    #     dest: /etc/modprobe.d/blacklist.conf
-    #     owner: root
-    #     group: root
-    #     mode: !!str 0444
-    #   notify:
-    #     - update-initramfs
-    #     - reboot
-
   handlers:
-    # - name: update-initramfs
-    #   ansible.builtin.command:
-    #     argv:
-    #       - mkinitcpio
-    #       - -P
-
     - name: reboot
       ansible.builtin.reboot: {}
 
@@ -302,6 +291,7 @@
   roles:
     - name: beszel
     - name: kubernetes
+      when: false
     - name: llama_server
       when: false
     - name: ollama

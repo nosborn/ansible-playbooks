@@ -1,0 +1,30 @@
+[Unit]
+After=network.target multi-user.target
+Description=iSponsorBlockTV background service
+
+[Service]
+ExecStart=/usr/local/bin/isponsorblocktv --data=/var/lib/isponsorblocktv
+LockPersonality=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHome=tmpfs
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/isponsorblocktv
+RemoveIPC=yes
+Restart=on-failure
+RestartSec=10
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+StandardOutput=journal
+SystemCallArchitectures=native
+Type=simple
+User=isponsorblocktv
+
+[Install]
+WantedBy=multi-user.target
