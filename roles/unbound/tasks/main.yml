@@ -9,7 +9,8 @@
       - unbound-anchor
     state: present
 
-- ansible.builtin.copy:
+- name: copy RPZ content
+  ansible.builtin.copy:
     content: "{{ unbound_rpz_content }}"
     dest: /var/lib/unbound/rpz.{{ domain_name }}.zone
     owner: unbound
@@ -18,7 +19,8 @@
   notify: restart unbound
   when: unbound_rpz_content is defined
 
-- ansible.builtin.get_url:
+- name: download RPZ zone
+  ansible.builtin.get_url:
     url: "{{ unbound_item.url }}"
     dest: /var/lib/unbound/rpz.{{ unbound_item.name }}.zone
     owner: unbound
@@ -31,7 +33,8 @@
   notify: restart unbound
   when: unbound_rpz_zones is defined
 
-- ansible.builtin.copy:
+- name: copy OwnCA key
+  ansible.builtin.copy:
     content: |
       {{ lookup('file', playbook_dir~'/ownca/tombstone.key') }}
     dest: /etc/unbound/service.key
@@ -41,7 +44,8 @@
   notify: restart unbound
   when: inventory_hostname_short == 'tombstone'
 
-- ansible.builtin.copy:
+- name: copy OwnCA cert
+  ansible.builtin.copy:
     content: |
       {{ lookup('file', playbook_dir~'/ownca/tombstone.crt') }}
       {{ lookup('file', playbook_dir~'/ownca/root-ca.crt') }}
@@ -62,14 +66,16 @@
     validate: unbound-checkconf %s
   notify: restart unbound
 
-- ansible.builtin.file:
+- name: create service override dir
+  ansible.builtin.file:
     path: /etc/systemd/system/unbound.service.d
     owner: root
     group: root
     mode: !!str 0755
     state: directory
 
-- ansible.builtin.copy:
+- name: copy service overrides
+  ansible.builtin.copy:
     content: |
       [Unit]
       After=network-online.target

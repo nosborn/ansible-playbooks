@@ -5,6 +5,7 @@ Description=iSponsorBlockTV background service
 [Service]
 ExecStart=/usr/local/bin/isponsorblocktv --data=/var/lib/isponsorblocktv
 LockPersonality=yes
+MemoryDenyWriteExecute=yes
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectClock=yes

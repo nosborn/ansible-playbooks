@@ -119,10 +119,6 @@ forward-zone:
 	forward-addr: "{{ lan_ipv4_subnet | ansible.utils.nthhost(1) }}"
 
 forward-zone:
-	name: "internal."
-	forward-addr: "{{ fly_6pn_dns }}"
-
-forward-zone:
 	name: "local."
 	forward-addr: "{{ lan_ipv4_subnet | ansible.utils.nthhost(1) }}"
 

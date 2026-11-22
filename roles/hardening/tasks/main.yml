@@ -12,18 +12,20 @@
 # that ran earlier versions of this role.
 - name: remove superseded modprobe files
   ansible.builtin.file:
-    path: "{{ item }}"
+    path: "{{ hardening_item }}"
     state: absent
   loop:
     - /etc/modprobe.d/copyfail-mitigation.conf
     - /etc/modprobe.d/dirtyfrag-mitigation.conf
+  loop_control:
+    loop_var: hardening_item
   notify: reboot
 
 # KSPP-style sysctl hardening. See comments per setting for trade-offs.
 - name: apply hardening sysctls
   ansible.posix.sysctl:
-    name: "{{ item.name }}"
-    value: "{{ item.value }}"
+    name: "{{ hardening_item.name }}"
+    value: "{{ hardening_item.value }}"
     sysctl_file: /etc/sysctl.d/90-hardening.conf
     sysctl_set: true
     state: present
@@ -49,6 +51,9 @@
     # Harden the BPF JIT against spectre-class attacks.
     - name: net.core.bpf_jit_harden
       value: "2"
+  loop_control:
+    label: "{{ hardening_item.name }}"
+    loop_var: hardening_item
 
 # Disable user namespaces system-wide. Closes a major LPE entry-class
 # but breaks rootless containers, Chrome's sandbox, and bubblewrap. Off

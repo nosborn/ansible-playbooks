@@ -7,17 +7,9 @@ beszel_agent_token: "{{ vault_beszel_agent_token }}"
 # bitwarden_installation_id: "{{ vault_bitwarden_installation_id }}"
 # bitwarden_installation_key: "{{ vault_bitwarden_installation_key }}"
 external_domain: "{{ vault_external_domain }}"
-external_fqdn: "{{ vault_external_fqdn }}"
+external_fqdn: tombstone.{{ external_domain }}
 fluxcd_github_token: "{{ vault_fluxcd_github_token }}"
 fluxcd_github_webhook_token: "{{ vault_fluxcd_github_webhook_token }}"
-# fly_6pn_address: "{{ vault_fly_6pn_address }}"
-# fly_6pn_allowed_ips: "{{ vault_fly_6pn_allowed_ips }}"
-# fly_6pn_destination: "{{ vault_fly_6pn_destination }}"
-fly_6pn_dns: "{{ vault_fly_6pn_dns }}"
-# fly_6pn_endpoint: "{{ vault_fly_6pn_endpoint }}"
-# fly_6pn_if: "{{ vault_fly_6pn_if }}"
-# fly_6pn_private_key: "{{ vault_fly_6pn_private_key }}"
-# fly_6pn_public_key: "{{ vault_fly_6pn_public_key }}"
 gateway: "{{ vault_gateway }}"
 # grafana_cloud_password: "{{ vault_grafana_cloud_password }}"
 homebridge_config: "{{ vault_homebridge_config }}"
@@ -37,7 +29,7 @@ kubernetes_cluster_ipv4_cidr: "{{ vault_kubernetes_cluster_ipv4_cidr }}"
 kubernetes_cluster_ipv6_cidr: "{{ vault_kubernetes_cluster_ipv6_cidr }}"
 kubernetes_service_ipv4_cidr: "{{ vault_kubernetes_service_ipv4_cidr }}"
 kubernetes_service_ipv6_cidr: "{{ vault_kubernetes_service_ipv6_cidr }}"
-lan_if: "{{ vault_lan_if }}"
+lan_if: eno1
 lan_ipv4_address: "{{ vault_lan_ipv4_address }}"
 lan_ipv6_address: "{{ vault_lan_ipv6_address }}"
 lan_ipv6_link_address: "{{ vault_lan_ipv6_link_address }}"
@@ -75,7 +67,21 @@ radarr_api_key: "{{ vault_radarr_api_key }}"
 sonarr_api_key: "{{ vault_sonarr_api_key }}"
 sops_age_key_file: "{{ vault_sops_age_key_file }}"
 sshd_config_allow_users: "{{ vault_sshd_config_allow_users }}"
-systemd_networks: "{{ vault_systemd_networks }}"
+systemd_networks:
+  - content: |
+      [Match]
+      Name={{ lan_if }}
+
+      [Network]
+      Address={{ lan_ipv4_address }}/24
+      DNS={{ lan_ipv4_subnet | ansible.utils.nthhost(1) }}
+      Gateway={{ lan_ipv4_subnet | ansible.utils.nthhost(1) }}
+      IPv6AcceptRA=yes
+      IPv6PrivacyExtensions=yes
+
+      [IPv6AcceptRA]
+      Token=eui64
+    name: 20-ethernet
 timemachine_partition_uuid: "{{ vault_timemachine_partition_uuid }}"
 timemachine_valid_users: "{{ vault_timemachine_valid_users }}"
 tweaknews_password: "{{ vault_tweaknews_password }}"

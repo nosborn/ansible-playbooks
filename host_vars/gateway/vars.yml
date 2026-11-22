@@ -1,10 +1,10 @@
 ---
 controld_resolver_id: "{{ vault_controld_resolver_id }}"
-guest_if: "{{ vault_guest_if }}"
-guest_ipv4_address: "{{ vault_guest_ipv4_address }}"
-iot_if: "{{ vault_iot_if }}"
-iot_ipv4_address: "{{ vault_iot_ipv4_address }}"
-lan_if: "{{ vault_lan_if }}"
-lan_ipv4_address: "{{ vault_lan_ipv4_address }}"
-lan2_if: "{{ vault_lan2_if }}"
-wan_if: "{{ vault_wan_if }}"
+guest_if: "{{ lan_if }}.{{ guest_vlan }}"
+guest_ipv4_address: "{{ guest_ipv4_subnet | ansible.utils.nthhost(1) }}"
+iot_if: "{{ lan_if }}.{{ iot_vlan }}"
+iot_ipv4_address: "{{ iot_ipv4_subnet | ansible.utils.nthhost(1) }}"
+lan_if: eth1
+lan_ipv4_address: "{{ lan_ipv4_subnet | ansible.utils.nthhost(1) }}"
+lan2_if: eth2
+wan_if: eth0

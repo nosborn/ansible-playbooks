@@ -261,6 +261,7 @@
     - role: beszel
       when: false
     - role: jellyfin
+      when: false
 
   handlers:
     - name: update CA certificates

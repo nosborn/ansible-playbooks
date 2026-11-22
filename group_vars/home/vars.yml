@@ -1,18 +1,19 @@
+# yamllint disable rule:line-length
 ---
-default_vlan: "{{ vault_default_vlan }}"
-domain_name: "{{ vault_domain_name }}"
-guest_ipv4_subnet: "{{ vault_guest_ipv4_subnet }}"
-guest_ipv6_subnet: "{{ vault_guest_ipv6_subnet }}"
-guest_vlan: "{{ vault_guest_vlan }}"
-iot_ipv4_subnet: "{{ vault_iot_ipv4_subnet }}"
-iot_ipv6_subnet: "{{ vault_iot_ipv6_subnet }}"
-iot_vlan: "{{ vault_iot_vlan }}"
+default_vlan: 1
+domain_name: home.arpa
+guest_ipv4_subnet: "{{ ipv4_network | ansible.utils.ipsubnet(24, guest_vlan) }}"
+guest_ipv6_subnet: "{{ ipv6_delegated_prefix | ansible.utils.ipsubnet(64, guest_vlan) }}"
+guest_vlan: 2
+iot_ipv4_subnet: "{{ ipv4_network | ansible.utils.ipsubnet(24, iot_vlan) }}"
+iot_ipv6_subnet: "{{ ipv6_delegated_prefix | ansible.utils.ipsubnet(64, iot_vlan) }}"
+iot_vlan: 3
 ipv4_network: "{{ vault_ipv4_network }}"
 ipv6_delegated_prefix: "{{ vault_ipv6_delegated_prefix }}"
 k3s_url: "{{ vault_k3s_url }}"
-lan_ipv4_subnet: "{{ vault_lan_ipv4_subnet }}"
-lan_ipv6_subnet: "{{ vault_lan_ipv6_subnet }}"
+lan_ipv4_subnet: "{{ ipv4_network | ansible.utils.ipsubnet(24, default_vlan) }}"
+lan_ipv6_subnet: "{{ ipv6_delegated_prefix | ansible.utils.ipsubnet(64, default_vlan) }}"
 timezone: Europe/London
-vpn_ipv4_subnet: "{{ vault_vpn_ipv4_subnet }}"
+vpn_ipv4_subnet: "{{ ipv4_network | ansible.utils.ipsubnet(24, 4) }}"
 vpn_ipv6_subnet: "{{ vault_vpn_ipv6_subnet }}"
 wan_ipv4_address: "{{ vault_wan_ipv4_address }}"

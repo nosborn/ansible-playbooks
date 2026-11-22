@@ -17,8 +17,8 @@
 - name: tune kernel for streaming
   ansible.posix.sysctl:
     sysctl_file: /etc/sysctl.d/90-stream-proxy.conf
-    name: "{{ stream_proxy_sysctl_item.name }}"
-    value: "{{ stream_proxy_sysctl_item.value }}"
+    name: "{{ stream_proxy_item.name }}"
+    value: "{{ stream_proxy_item.value }}"
     sysctl_set: true
   loop:
     - name: net.core.default_qdisc
@@ -38,7 +38,8 @@
     - name: net.ipv4.tcp_mtu_probing
       value: 1
   loop_control:
-    loop_var: stream_proxy_sysctl_item
+    label: "{{ stream_proxy_item.name }}"
+    loop_var: stream_proxy_item
 
 - name: configure
   ansible.builtin.template:

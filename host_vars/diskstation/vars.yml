@@ -1,4 +1,4 @@
+# yamllint disable rule:line-length
 ---
-lan_ipv4_address: "{{ vault_lan_ipv4_address }}"
-lan_ipv6_address: "{{ vault_lan_ipv6_address }}"
-nologin_shell: /usr/bin/nologin
+lan_ipv4_address: "{{ lan_ipv4_subnet | ansible.utils.nthhost(3) }}"
+lan_ipv6_address: "{{ lan_ipv6_subnet | ansible.utils.ipaddr('network') | ansible.utils.slaac(ansible_facts['default_ipv4'].macaddress) }}"
