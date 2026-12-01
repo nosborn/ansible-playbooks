@@ -50,8 +50,8 @@
   notify: restart isponsorblocktv
 
 - name: configure
-  ansible.builtin.copy:
-    content: "{{ isponsorblocktv_config | to_nice_json(indent=2) }}"
+  ansible.builtin.template:
+    src: config.json.j2
     dest: /var/lib/isponsorblocktv/config.json
     owner: isponsorblocktv
     group: isponsorblocktv

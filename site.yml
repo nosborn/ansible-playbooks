@@ -71,6 +71,7 @@
 
   roles:
     - role: hardening
+      when: false
 
   handlers:
     - name: reboot
@@ -149,6 +150,7 @@
     - role: alloy
       when: false # FIXME
     - role: bazarr
+      when: false
     - role: beszel
       vars:
         beszel_hub: true
