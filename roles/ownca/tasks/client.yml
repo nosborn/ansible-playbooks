@@ -4,7 +4,7 @@
   community.crypto.openssl_privatekey:
     path: "{{ ownca_dir }}/{{ client_name }}.key"
     type: ECC
-    curve: secp256r1
+    curve: secp384r1
     mode: !!str 0400
 
 - name: "client : create CSR : {{ client_name }}"

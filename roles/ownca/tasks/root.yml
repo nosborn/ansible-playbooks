@@ -4,7 +4,7 @@
   community.crypto.openssl_privatekey:
     path: "{{ ownca_dir }}/root-ca.key"
     type: ECC
-    curve: secp256r1
+    curve: secp384r1
     passphrase: "{{ ownca_root_privatekey_passphrase }}"
     mode: !!str 0400
 
