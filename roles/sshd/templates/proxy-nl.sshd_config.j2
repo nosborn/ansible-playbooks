@@ -11,51 +11,35 @@ AllowTcpForwarding no
 AllowUsers {{ sshd_config_allow_users | sort | join(' ') }}
 AuthenticationMethods publickey
 AuthorizedKeysFile .ssh/authorized_keys
-#Banner none
-#ChrootDirectory none
 ClientAliveCountMax 3
 ClientAliveInterval 20
-#Compression yes
+Compression no
 DebianBanner no
 DisableForwarding yes
-#GatewayPorts no
-HostKey /etc/ssh/ssh_host_ed25519_key
-HostKeyAlgorithms {{ sshd_config_host_key_algorithms | join(',') }}
-#HostbasedAuthentication no
-#IgnoreRhosts yes
-#IgnoreUserKnownHosts no
+HostKey /etc/ssh/ssh_host_ecdsa_key
+HostKeyAlgorithms ecdsa-sha2-nistp384
+IgnoreUserKnownHosts yes
 KbdInteractiveAuthentication no
+KexAlgorithms mlkem768x25519-sha256
 LoginGraceTime 1m
 LogLevel VERBOSE
+MACs -hmac-sha1-etm@openssh.com,hmac-sha2-256,hmac-sha2-512
 MaxAuthTries 3
-#MaxSessions 10
-#MaxStartups 10:30:100
 PasswordAuthentication no
-#PermitEmptyPasswords no
 PermitRootLogin no
-#PermitTTY yes
-#PermitTunnel no
 PermitUserEnvironment no
 PermitUserRC no
-#PidFile /run/sshd.pid
-#PrintLastLog yes
 PrintMotd no
-PubkeyAcceptedAlgorithms {{ sshd_config_pubkey_accepted_algorithms | join(',') }}
-#PubkeyAuthentication yes
-#RekeyLimit default none
-#StrictModes yes
+PubkeyAcceptedAlgorithms ecdsa-sha2-nistp384
+RequiredRSASize 3072
 Subsystem sftp internal-sftp -f AUTHPRIV -l INFO
-#SyslogFacility AUTH
 TCPKeepAlive no
-#UseDNS no
 UsePAM yes
-VersionAddendum none
-#X11Forwarding no
 
 Match Address {{ hostvars.gateway.lan_ipv6_subnet }}
 	PermitRootLogin prohibit-password
 
-Match Address {{ hostvars.gateway.wan_ipv4_address }}
-	PermitRootLogin prohibit-password
+#Match Address {{ hostvars.gateway.wan_ipv4_address }}
+#	PermitRootLogin prohibit-password
 
 # vim: ft=sshdconfig.jinja2

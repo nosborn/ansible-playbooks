@@ -1,17 +1,4 @@
 ---
-- name: remove unwanted host keys
-  ansible.builtin.file:
-    path: "{{ sshd_item }}"
-    state: absent
-  loop:
-    - /etc/ssh/ssh_host_ecdsa_key
-    - /etc/ssh/ssh_host_ecdsa_key.pub
-    - /etc/ssh/ssh_host_rsa_key
-    - /etc/ssh/ssh_host_rsa_key.pub
-  loop_control:
-    loop_var: sshd_item
-  notify: restart sshd
-
 - name: remove small Diffie-Hellman moduli
   ansible.builtin.command:
     argv:
@@ -30,6 +17,35 @@
     mode: !!str 0444
   notify: restart sshd
 
+- community.crypto.openssh_keypair:
+    type: ecdsa
+    size: 384
+    path: /etc/ssh/ssh_host_ecdsa_key
+    owner: root
+    group: root
+  notify: restart sshd
+
+- community.crypto.openssh_keypair:
+    type: mldsa44-ed25519
+    path: /etc/ssh/ssh_host_mldsa44_ed25519_key
+    owner: root
+    group: root
+  notify: restart sshd
+  when: false
+
+- name: remove unwanted host keys
+  ansible.builtin.file:
+    path: "{{ sshd_item }}"
+    state: absent
+  loop:
+    - /etc/ssh/ssh_host_ed25519_key
+    - /etc/ssh/ssh_host_ed25519_key.pub
+    - /etc/ssh/ssh_host_rsa_key
+    - /etc/ssh/ssh_host_rsa_key.pub
+  loop_control:
+    loop_var: sshd_item
+  notify: restart sshd
+
 - name: configure
   ansible.builtin.template:
     src: "{{ ansible_facts['hostname'] }}.sshd_config.j2"
@@ -39,6 +55,12 @@
     mode: !!str 0444
     validate: sshd -f %s -t
   notify: restart sshd
+
+- name: stop and disable keygen service
+  ansible.builtin.systemd_service:
+    name: sshd-keygen.service
+    enabled: false
+    state: stopped
 
 - name: enable and start service
   ansible.builtin.systemd_service:

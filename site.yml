@@ -304,23 +304,23 @@
     - name: reboot
       ansible.builtin.reboot: {}
 
-- name: Configure proxies
-  hosts:
-    - proxy-nl
-  gather_facts: false
-
-  pre_tasks:
-    - name: remove conflicting packages
-      ansible.builtin.apt:
-        name:
-          - ufw
-        autoremove: true
-        purge: true
-        state: absent
-
-  roles:
-    - role: otelcol
-    - role: sshd
-    - name: stream_proxy
-    - role: unattended_upgrades
-    - role: unbound
+# - name: Configure proxies
+#   hosts:
+#     - proxy-nl
+#   gather_facts: false
+#
+#   pre_tasks:
+#     - name: remove conflicting packages
+#       ansible.builtin.apt:
+#         name:
+#           - ufw
+#         autoremove: true
+#         purge: true
+#         state: absent
+#
+#   roles:
+#     - role: otelcol
+#     - role: sshd
+#     - name: stream_proxy
+#     - role: unattended_upgrades
+#     - role: unbound
